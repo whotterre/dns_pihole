@@ -1,7 +1,9 @@
 package main
 
 import (
+	"maps"
 	"bufio"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -63,65 +65,71 @@ func LoadBlocklist(filePath string) error {
 	if blocklist == nil {
 		blocklist = make(map[string]bool)
 	}
-	for k, v := range tempMap {
-		blocklist[k] = v
-	}
+	maps.Copy(blocklist, tempMap)
 	mu.Unlock()
 	return nil
 }
 
 func IsBlocked(domain string) bool {
+	domain = strings.ToLower(strings.TrimSuffix(domain, "."))
 	mu.RLock()
 	defer mu.RUnlock()
 
-	// Direct match
-	if blocklist[domain] {
-		return true
+	for {
+		if blocklist[domain] {
+			return true
+		}
+		i := strings.IndexByte(domain, '.')
+		if i < 0 {
+			return false
+		}
+		domain = domain[i+1:]
+	}
+}
+
+func CreateBlacklist(userId string, items []string) error {
+	if !isValidUserID(userId) {
+		return errors.New("invalid user id")
+	}
+	if err := os.MkdirAll("./lists", 0755); err != nil {
+		return err
 	}
 
-	// Subdomain match (e.g., check "pornhub.com" if domain is "www.pornhub.com")
-	parts := strings.Split(domain, ".")
-	for i := 1; i < len(parts)-1; i++ {
-		parentDomain := strings.Join(parts[i:], ".")
-		if blocklist[parentDomain] {
-			return true
+	
+	clean := make([]string, 0, len(items))
+	for _, it := range items {
+		it = strings.ToLower(strings.TrimSpace(it))
+		if it != "" {
+			clean = append(clean, it)
 		}
 	}
 
-	return false
-}
-
-func CreateBlacklist(ipAddr string, items []string) error {
 	// Creates a blacklist or appends to an existing one for user
-	blacklistFileName := fmt.Sprintf("./lists/%s", ipAddr)
-	file, err := os.OpenFile(blacklistFileName, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	file, err := os.OpenFile(blocklistPath(userId), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
-		return fmt.Errorf("failed to open/create file: %w", err)
+		return fmt.Errorf("open/create: %w", err)
 	}
 	defer file.Close()
+
+	bw := bufio.NewWriter(file)
+	for _, it := range clean {
+		if _, err := bw.WriteString(it + "\n"); err != nil {
+			return fmt.Errorf("write: %w", err)
+		}
+	}
+
+
+	if err := bw.Flush(); err != nil {
+		return fmt.Errorf("flush: %w", err)
+	}
 
 	mu.Lock()
 	if blocklist == nil {
 		blocklist = make(map[string]bool)
 	}
-	for _, item := range items {
-		item = strings.TrimSpace(item)
-		if item == "" {
-			continue
-		}
-		line := []byte(item + "\n")
-		n, err := file.Write(line)
-		if err != nil {
-			mu.Unlock()
-			return fmt.Errorf("failed to write to file: %w", err)
-		}
-		if n != len(line) {
-			mu.Unlock()
-			return fmt.Errorf("wrote less than line length to file")
-		}
-		
-		// Update memory map!
-		blocklist[item] = true
+
+	for _, it := range clean {
+		blocklist[it] = true
 	}
 	mu.Unlock()
 
