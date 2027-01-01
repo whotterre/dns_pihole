@@ -135,7 +135,9 @@ func BuildDNSResponse(headerData entities.DNSHeader, query []byte, domain string
 		questionEnd++
 	}
 	questionEnd += 4 // Skip QTYPE (2 bytes) + QCLASS (2 bytes)
-
+	if questionEnd-12 > 259 {
+		return nil
+	}
 	// Copy the question section
 	if questionEnd <= len(query) {
 		questionLen := questionEnd - 12
