@@ -106,6 +106,19 @@ All notable changes to this project are documented below in accordance with Sema
 ```
 
 
+## Benchmarks
+
+Runtime benchmarks comparing `dev` against `main` (`go test -bench=Benchmark -benchmem -run=None` on `Intel Core i7-8665U @ 1.90GHz`, Windows `amd64`):
+
+| Benchmark | `dev` | `main` |
+| :--- | :--- | :--- |
+| `IsBlocked_DirectHit` | `116.6 ns/op` (`0 B/op`, `0 allocs/op`) | `64.03 ns/op` (`0 B/op`, `0 allocs/op`) |
+| `IsBlocked_SubdomainHit` | **`287.8 ns/op` (`0 B/op`, `0 allocs/op`)** | `1517 ns/op` (`136 B/op`, `4 allocs/op`) |
+| `IsBlocked_Miss` | **`390.5 ns/op` (`0 B/op`, `0 allocs/op`)** | `1161 ns/op` (`96 B/op`, `3 allocs/op`) |
+| `ParseDNSHeader` | `15.12 ns/op` (`0 B/op`, `0 allocs/op`) | `16.40 ns/op` (`0 B/op`, `0 allocs/op`) |
+| `ParseDomainName` | `866.4 ns/op` (`64 B/op`, `7 allocs/op`) | `1043 ns/op` (`64 B/op`, `7 allocs/op`) |
+| `BuildDNSResponse_Blocked` | `16236 ns/op` (`528 B/op`, `2 allocs/op`) | `17430 ns/op` (`528 B/op`, `2 allocs/op`) |
+
 ## Helpful References
 
 * [RFC 1035 - Domain Names Implementation & Specification](https://datatracker.ietf.org/doc/html/rfc1035)

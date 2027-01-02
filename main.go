@@ -20,8 +20,7 @@ func main() {
 	}
 	defer conn.Close()
 
-	log.Println("DNS Server started on port 5356")
-
+	log.Println("DNS server listening on 127.0.0.1:53")
 	entries, err := os.ReadDir("./lists")
 	if err == nil {
 		for _, entry := range entries {
