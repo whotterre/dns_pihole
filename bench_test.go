@@ -9,7 +9,7 @@ func setupBenchBlocklist() {
 	if blocklist == nil {
 		blocklist = make(map[string]bool)
 	}
-	blocklist["pornhub.com"] = true
+	blocklist["niqua.com"] = true
 	blocklist["ads.doubleclick.net"] = true
 	blocklist["tracking.example.org"] = true
 	mu.Unlock()
@@ -19,7 +19,7 @@ func BenchmarkIsBlocked_DirectHit(b *testing.B) {
 	setupBenchBlocklist()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_ = IsBlocked("pornhub.com")
+		_ = IsBlocked("niqua.com")
 	}
 }
 
@@ -27,7 +27,7 @@ func BenchmarkIsBlocked_SubdomainHit(b *testing.B) {
 	setupBenchBlocklist()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_ = IsBlocked("cdn.media.www.pornhub.com")
+		_ = IsBlocked("cdn.media.www.niqua.com")
 	}
 }
 
@@ -61,6 +61,6 @@ func BenchmarkBuildDNSResponse_Blocked(b *testing.B) {
 	hdr := ParseDNSHeader(sampleQuery)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_ = BuildDNSResponse(hdr, sampleQuery, "www.pornhub.com", 1, true)
+		_ = BuildDNSResponse(hdr, sampleQuery, "www.niqua.com", 1, true)
 	}
 }
