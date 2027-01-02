@@ -48,6 +48,24 @@ func main() {
 		}
 	}()
 
+	go func() {
+		blockPage := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Blocked by DNS Pi-Hole</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}main{text-align:center;padding:2rem;border:1px solid #334155;border-radius:12px;background:#1e293b}h1{color:#f87171;margin-top:0}</style>
+</head>
+<body><main><h1>Blocked by DNS Pi-Hole</h1><p>This domain is blocked by your local DNS filter.</p></main></body>
+</html>`))
+		})
+		log.Println("Started block-page HTTP server on 127.0.0.1:80")
+		if err := http.ListenAndServe("127.0.0.1:80", blockPage); err != nil {
+			log.Printf("Block-page HTTP server (:80) unavailable: %v", err)
+		}
+	}()
+
 	for {
 		buffer := make([]byte, 4096)
 		n, addr, err := conn.ReadFromUDP(buffer)
