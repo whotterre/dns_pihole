@@ -178,8 +178,7 @@ func BuildDNSResponse(headerData entities.DNSHeader, query []byte, domain string
 	// RDATA (IP address)
 	var ip [4]byte
 	if isBlocked {
-		ip = [4]byte{0, 0, 0, 0}
-		log.Printf("Blocked: %s", domain)
+		ip = [4]byte{127, 0, 0, 1}
 	} else {
 		ip = [4]byte{192, 168, 1, 1}
 	}
