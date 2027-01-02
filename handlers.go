@@ -119,6 +119,7 @@ func getOrCreateUserID(w http.ResponseWriter, r *http.Request) (string, error) {
 		MaxAge:   86400 * 365,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode,
+		Secure: true,
 	})
 	return id, nil
 }
